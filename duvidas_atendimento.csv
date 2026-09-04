@@ -1,0 +1,7 @@
+data,desenvolvedor,pergunta,vulnerabilidade_relacionada,resolvido
+2026-08-01,dev_joao,Como evito SQL Injection no meu endpoint de login?,A03,sim
+2026-08-03,dev_maria,Posso guardar a senha do usuário com MD5?,A02,sim
+2026-08-05,dev_paulo,Preciso validar permissão em toda rota ou só na tela?,A01,sim
+2026-08-10,dev_ana,É seguro deixar debug=True no Flask em produção?,A05,sim
+2026-08-14,dev_lucas,Como faço para o token de sessão expirar corretamente?,A07,sim
+2026-08-20,dev_carla,Preciso de limite de tentativas no endpoint de transferência Pix?,A04,nao
