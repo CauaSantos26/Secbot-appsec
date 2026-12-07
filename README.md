@@ -5,13 +5,26 @@
 > **AppSec / segurança de aplicações**, com foco em back-end e sistemas
 > financeiros.
 
-## Contexto
+O SecBot é um assistente de linha de comando que responde dúvidas de
+segurança de aplicações com base no **OWASP Top 10**, usando apenas uma base
+de conhecimento local. Ele não inventa respostas: se a pergunta não está
+coberta pela base, ele diz isso em vez de alucinar.
 
-Desenvolvedores introduzem vulnerabilidades comuns — SQL Injection, senha mal
-armazenada, controle de acesso quebrado — muitas vezes por falta de um canal
-rápido de consulta durante o desenvolvimento. O **SecBot** é um protótipo de
-assistente que responde dúvidas de AppSec com base no **OWASP Top 10**,
-ancorado sempre em uma base de conhecimento local (sem inventar respostas).
+## O que ele faz
+
+- Responde dúvidas de AppSec com o item OWASP correspondente, causas comuns,
+  mitigações e um exemplo de código inseguro
+- Busca por palavra-chave na base de conhecimento local (`data/owasp_top10.json`)
+- Explica a limitação quando não encontra informação suficiente, em vez de
+  inventar uma resposta
+- Inclui um script de avaliação automática que mede a precisão da recuperação
+
+## Como funciona
+
+1. Carrega a base de conhecimento em `data/owasp_top10.json`
+2. Recebe a pergunta do desenvolvedor via terminal
+3. Recupera o item OWASP com maior interseção de palavras com a pergunta
+4. Monta uma resposta estruturada usando **apenas** as informações daquele item
 
 ## Estrutura do Repositório
 
@@ -37,10 +50,12 @@ secbot-appsec/
 Requer apenas Python 3 (sem dependências externas — Python puro).
 
 ```bash
-git clone <seu-fork-aqui>
-cd secbot-appsec
+git clone https://github.com/CauaSantos26/Secbot-appsec.git
+cd Secbot-appsec
 python src/app.py
 ```
+
+Para sair, digite `sair`.
 
 Exemplo de uso:
 
@@ -52,15 +67,29 @@ SecBot:
 
 O que é: Exposição de dados sensíveis por ausência ou uso incorreto de
 criptografia, tanto em trânsito quanto em repouso.
-...
+
+Causas comuns:
+  - Senhas armazenadas em texto puro ou com hash fraco (MD5, SHA1 sem salt)
+  - Uso de HTTP em vez de HTTPS para dados sensíveis
+
+Como mitigar:
+  - Usar algoritmos de hash adequados para senha, como bcrypt, scrypt ou Argon2
+  - Forçar HTTPS/TLS em toda comunicação
 ```
 
-Para rodar a avaliação automática (compara respostas com o histórico mockado):
+## Avaliação
 
-```bash
-cd src
-python avaliar.py
-```
+A precisão da recuperação é medida automaticamente com
+`python src/avaliar.py`, que roda as 6 perguntas de
+`data/duvidas_atendimento.csv` e compara o ID OWASP retornado com o esperado.
+
+**Resultado atual: 4/6 corretas (66,7%).**
+
+Os 2 erros são de recuperação, não de invenção: o SecBot respondeu de forma
+coerente, mas recuperou o item errado da base — `debug=True` no Flask
+retornou A04 em vez de A05, e token de sessão retornou A01 em vez de A07.
+A análise completa, incluindo as causas e os próximos passos para melhorar,
+está em [`docs/04-metricas.md`](./docs/04-metricas.md).
 
 ## Documentação completa
 
